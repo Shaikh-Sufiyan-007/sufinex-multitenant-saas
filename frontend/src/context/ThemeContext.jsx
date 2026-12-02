@@ -33,19 +33,27 @@ export const ThemeProvider = ({ children }) => {
         palette: {
           mode,
           primary: {
-            main: mode === 'dark' ? '#818cf8' : '#4f46e5',
+            main: mode === 'dark' ? '#78BE4B' : '#36A66B',
+          },
+          secondary: {
+            main: '#59BCEB',
           },
           background: {
-            default: mode === 'dark' ? '#0f172a' : '#f8fafc',
-            paper: mode === 'dark' ? '#1e293b' : '#ffffff',
+            default: mode === 'dark' ? '#111912' : '#F3F6EF',
+            paper: mode === 'dark' ? '#202D23' : '#FFFFFF',
+          },
+          text: {
+            primary: mode === 'dark' ? '#F1F4EA' : '#162118',
+            secondary: mode === 'dark' ? '#A4B0A6' : '#4F5E52',
           },
         },
         typography: {
           fontFamily: [
+            '"Manrope"',
+            '"Inter"',
             '-apple-system',
             'BlinkMacSystemFont',
             '"Segoe UI"',
-            'Roboto',
             'sans-serif',
           ].join(','),
         },
