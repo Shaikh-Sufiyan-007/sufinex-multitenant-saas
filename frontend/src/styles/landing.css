@@ -1,0 +1,233 @@
+/* ==========================================================================
+   SUFINEX — Cinematic landing page styles ("Midnight Corporate")
+   Scoped to `.sf-landing` so the authenticated app (Tailwind `dark:` + MUI
+   CssBaseline) keeps its own typography and colours untouched.
+   ========================================================================== */
+
+.sf-landing {
+  --mwd-navy: #080f1e;
+  --mwd-navy-deep: #101d33;
+  --mwd-panel: #0c1728;
+  --mwd-electric: #176bff;
+  --mwd-ice: #43b9ff;
+  --mwd-silver: #b9c7d9;
+  --mwd-white: #f4f7fc;
+  --mwd-hairline: rgba(185, 199, 217, 0.14);
+  --mwd-hairline-strong: rgba(185, 199, 217, 0.28);
+
+  --sf-font-display: 'Geist Variable', 'Geist', 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --sf-font-body: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  position: relative;
+  isolation: isolate;
+  background-color: var(--mwd-navy);
+  color: var(--mwd-white);
+  font-family: var(--sf-font-body);
+  /* Own font stack wins over the global `:root` rule in index.css. */
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.sf-landing h1,
+.sf-landing h2,
+.sf-landing h3,
+.sf-landing .sf-display {
+  font-family: var(--sf-font-display);
+  letter-spacing: -0.028em;
+  font-weight: 600;
+}
+
+/* The landing owns the viewport colour while mounted; restored on unmount by
+   the `data-sf-landing` attribute cleanup in LandingPage. */
+html[data-sf-landing] body {
+  background-color: #080f1e;
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------- utilities */
+
+.sf-eyebrow {
+  font-family: var(--sf-font-display);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--mwd-ice);
+}
+
+.sf-hairline {
+  border: 1px solid var(--mwd-hairline);
+}
+
+.sf-surface {
+  background:
+    linear-gradient(158deg, rgba(23, 107, 255, 0.09), rgba(8, 15, 30, 0) 46%),
+    rgba(12, 23, 40, 0.72);
+  border: 1px solid var(--mwd-hairline);
+  backdrop-filter: blur(14px);
+}
+
+.sf-glass-edge {
+  position: relative;
+}
+
+.sf-glass-edge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(150deg, rgba(67, 185, 255, 0.5), rgba(185, 199, 217, 0.05) 42%, rgba(23, 107, 255, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.sf-text-gradient {
+  background: linear-gradient(96deg, #f4f7fc 8%, #b9c7d9 46%, #43b9ff 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ------------------------------------------------------------------ canvas */
+
+/* The 3D stage is a single fixed layer; DOM scenes are positioned above it. */
+.sf-canvas-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.sf-canvas-layer canvas {
+  display: block;
+  touch-action: pan-y;
+}
+
+.sf-stage {
+  position: relative;
+  z-index: 1;
+}
+
+/* Product UI that grows out of a laptop / TV panel: its rect + scale are
+   written every frame by the projection hook. `contain` keeps the heavy
+   repaint cost inside the overlay. */
+.sf-screen-overlay {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform-origin: top left;
+  will-change: transform, opacity, filter;
+  background: var(--mwd-panel);
+  border: 1px solid var(--mwd-hairline);
+  contain: layout paint style;
+  pointer-events: none;
+}
+
+.sf-screen-overlay.is-live {
+  pointer-events: auto;
+}
+
+/* ------------------------------------------------------------- scroll cue */
+
+@keyframes sf-cue {
+  0%, 100% { transform: translateY(0); opacity: 0.35; }
+  50% { transform: translateY(9px); opacity: 1; }
+}
+
+.sf-scroll-cue {
+  animation: sf-cue 2.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes sf-edge-travel {
+  from { background-position: -160% 0; }
+  to { background-position: 260% 0; }
+}
+
+.sf-edge-travel {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(67, 185, 255, 0.85) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: sf-edge-travel 5.5s linear infinite;
+}
+
+/* ------------------------------------------------------- feature card tilt */
+
+.sf-feature-card {
+  transform-style: preserve-3d;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), border-color 420ms ease, box-shadow 420ms ease;
+  will-change: transform;
+}
+
+.sf-feature-card:hover {
+  border-color: rgba(67, 185, 255, 0.42);
+  box-shadow: 0 1px 0 rgba(67, 185, 255, 0.18) inset, 0 30px 60px -34px rgba(23, 107, 255, 0.55);
+}
+
+@media (pointer: hover) and (min-width: 1024px) {
+  .sf-feature-card {
+    transition: transform 160ms ease-out, border-color 420ms ease, box-shadow 420ms ease;
+  }
+}
+
+/* ------------------------------------------------------ showcase internals */
+
+.sf-kanban-col {
+  scrollbar-width: none;
+}
+
+.sf-kanban-col::-webkit-scrollbar {
+  display: none;
+}
+
+.sf-badge {
+  font-family: var(--sf-font-display);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 0.34rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.sf-meter > span {
+  transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------ accessibility */
+
+.sf-landing :focus-visible {
+  outline: 2px solid var(--mwd-ice);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-landing *,
+  .sf-landing *::before,
+  .sf-landing *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

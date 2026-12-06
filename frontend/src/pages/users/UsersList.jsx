@@ -16,6 +16,7 @@ import CloseIcon from '@mui/icons-material/Close';
 const UsersList = () => {
   const queryClient = useQueryClient();
   const { user: currentUser } = useAuth();
+  const isAdmin = currentUser?.role === 'TENANT_ADMIN';
 
   const [page, setPage] = useState(0);
   const [pageSize] = useState(10);
@@ -26,6 +27,7 @@ const UsersList = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [statusConfirmTarget, setStatusConfirmTarget] = useState(null);
+  const [statusError, setStatusError] = useState('');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -40,6 +42,7 @@ const UsersList = () => {
     isLoading,
     isFetching,
     error,
+    refetch,
   } = useQuery({
     queryKey: ['tenantUsers', page, pageSize, debouncedSearch],
     queryFn: () =>
@@ -48,11 +51,26 @@ const UsersList = () => {
         size: pageSize,
         search: debouncedSearch || undefined,
       }),
+    enabled: isAdmin,
+    placeholderData: (previousData) => previousData,
   });
 
-  const users = usersData?.data?.content || [];
+  const users = Array.isArray(usersData?.data?.content) ? usersData.data.content : [];
   const totalPages = usersData?.data?.totalPages || 0;
   const totalElements = usersData?.data?.totalElements || 0;
+
+  if (!isAdmin) {
+    return (
+      <div className="p-8 rounded-2xl bg-ow-lightCard dark:bg-ow-card border border-ow-lightBorder dark:border-ow-stone/30 text-center space-y-2">
+        <h2 className="text-base font-bold text-ow-lightText dark:text-ow-text">
+          Access Denied
+        </h2>
+        <p className="text-xs text-ow-lightMuted dark:text-ow-stone">
+          Only Tenant Administrators can view and manage organization users.
+        </p>
+      </div>
+    );
+  }
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -92,6 +110,11 @@ const UsersList = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tenantUsers'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+      setStatusError('');
+      setStatusConfirmTarget(null);
+    },
+    onError: (err) => {
+      setStatusError(err.response?.data?.message || 'Failed to update user status');
       setStatusConfirmTarget(null);
     },
   });
@@ -157,14 +180,37 @@ const UsersList = () => {
       </div>
 
       {/* Users Table */}
+      {statusError && (
+        <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-between">
+          <span>{statusError}</span>
+          <button
+            type="button"
+            onClick={() => setStatusError('')}
+            className="font-bold underline ml-3"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="bg-ow-lightCard dark:bg-ow-card rounded-2xl border border-ow-lightBorder dark:border-ow-stone/30 shadow-owLightCard dark:shadow-owCard overflow-hidden">
         {isLoading ? (
           <div className="py-16">
             <LoadingSpinner size="md" text="Loading users..." />
           </div>
         ) : error ? (
-          <div className="p-8 text-center text-sm text-rose-600 dark:text-rose-400">
-            Failed to load users. Please try again.
+          <div className="p-8 text-center space-y-3">
+            <p className="text-sm font-semibold text-rose-600 dark:text-rose-400">
+              {error?.response?.status === 403
+                ? 'You do not have permission to access organization users.'
+                : error?.response?.data?.message || 'Failed to load users. Please try again.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-ow-bg bg-ow-grass hover:bg-ow-emerald transition"
+            >
+              Retry
+            </button>
           </div>
         ) : users.length === 0 ? (
           <div className="py-16 text-center">

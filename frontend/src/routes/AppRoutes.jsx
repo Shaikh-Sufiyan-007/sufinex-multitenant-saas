@@ -16,6 +16,7 @@ import ProjectsList from '../pages/projects/ProjectsList';
 import ProjectDetails from '../pages/projects/ProjectDetails';
 import MyTasks from '../pages/tasks/MyTasks';
 import NotFound from '../pages/NotFound';
+import ErrorBoundary from '../components/common/ErrorBoundary';
 
 const LandingPage = lazy(() => import('../pages/LandingPage'));
 
@@ -56,7 +57,14 @@ const AppRoutes = () => {
 
           {/* 2. TENANT_ADMIN Only Routes */}
           <Route element={<RoleBasedRoute allowedRoles={['TENANT_ADMIN']} />}>
-            <Route path="/users" element={<UsersList />} />
+            <Route
+              path="/users"
+              element={
+                <ErrorBoundary>
+                  <UsersList />
+                </ErrorBoundary>
+              }
+            />
             <Route path="/tenant" element={<TenantSettings />} />
           </Route>
         </Route>
