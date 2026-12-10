@@ -5,13 +5,11 @@ import { Link } from 'react-router-dom';
  * Minimal transparent top navigation bar.
  * Full visibility on hero (Scene 03), fades softly during cinematic scroll scenes,
  * and reappears cleanly when hovering near the top edge.
- * Also includes a muted-by-default ambient sound toggle and "Skip to platform" link.
+ * Also includes a "Skip to platform" link.
  */
 export default function TopNav({
   progress = 0,
   isAuthenticated = false,
-  soundEnabled = false,
-  onToggleSound,
   onSkipToPlatform,
 }) {
   const [hovered, setHovered] = useState(false);
@@ -36,16 +34,6 @@ export default function TopNav({
         </a>
 
         <nav className="flex items-center gap-3 sm:gap-5" aria-label="Primary Navigation">
-          <button
-            type="button"
-            onClick={onToggleSound}
-            aria-label={soundEnabled ? 'Mute ambient audio' : 'Enable ambient audio'}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-medium text-silver transition hover:border-ice/40 hover:text-snow focus:outline-none focus:ring-2 focus:ring-ice"
-          >
-            <span aria-hidden="true">{soundEnabled ? '🔊' : '🔇'}</span>
-            <span>{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
-          </button>
-
           <button
             type="button"
             onClick={onSkipToPlatform}

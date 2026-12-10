@@ -19,7 +19,7 @@ const COLOR_INTERIOR_BG = new THREE.Color(0x112540);
  */
 export function createLandingEngine(
   container,
-  { deviceTier = 'desktop', reducedMotion = false, initialAssets = {}, onContextLost, onQualityStepDown, onFootstep } = {}
+  { deviceTier = 'desktop', reducedMotion = false, initialAssets = {}, onContextLost, onQualityStepDown } = {}
 ) {
   const isMobile = deviceTier === 'mobile';
   const scene = new THREE.Scene();
@@ -84,7 +84,6 @@ export function createLandingEngine(
     glbTeam: initialAssets.charactersTeam || null,
     materials,
     topFloorY: buildingWorld.topFloorY,
-    onFootstep,
   });
   scene.add(characters.root);
 

@@ -9,7 +9,6 @@ import useLenis from './hooks/useLenis';
 import useAssetLoader from './hooks/useAssetLoader';
 import useMasterTimeline from './hooks/useMasterTimeline';
 import { createLandingEngine } from './three/engine';
-import { createAmbientAudio } from './audio/ambientSound';
 import LoadingScreen from './ui/LoadingScreen';
 import IntroGreeting from './ui/IntroGreeting';
 import ScreenPullTransition from './ui/ScreenPullTransition';
@@ -23,7 +22,6 @@ import './landing-experience.css';
 gsap.registerPlugin(ScrollTrigger);
 
 const INTRO_SESSION_KEY = 'sf-intro-complete';
-const SOUND_PREF_KEY = 'sf-ambient-sound';
 
 /**
  * Orchestrates the SUFINEX Minecraft-inspired 3D landing experience:
@@ -56,10 +54,8 @@ export default function LandingExperience({ reducedMotion: propReducedMotion = f
   const engineRef = useRef(null);
   const curtainSvgRef = useRef(null);
   const introTlRef = useRef(null);
-  const audioRef = useRef(null);
   const handoffStartedRef = useRef(false);
   const prefetchedRef = useRef(false);
-  const lastSceneIdRef = useRef('hero');
 
   const [phase, setPhase] = useState('loading'); // 'loading' | 'intro' | 'ready'
   const [loaderExiting, setLoaderExiting] = useState(false);
@@ -70,7 +66,6 @@ export default function LandingExperience({ reducedMotion: propReducedMotion = f
   const [showGreetingUi, setShowGreetingUi] = useState(false);
   const [handoffRect, setHandoffRect] = useState(null);
   const [handoffActive, setHandoffActive] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem(SOUND_PREF_KEY) === '1');
 
   const activeScene = useMemo(() => sceneAt(progress), [progress]);
   const scrollVh = TOTAL_SCROLL_VH[deviceTier] || TOTAL_SCROLL_VH.desktop;
@@ -85,9 +80,6 @@ export default function LandingExperience({ reducedMotion: propReducedMotion = f
       reducedMotion,
       initialAssets: assetsRef.current,
       onContextLost: () => setContextLost(true),
-      onFootstep: (intensity) => {
-        audioRef.current?.playFootstep(intensity);
-      },
     });
     engineRef.current = engine;
 
@@ -299,13 +291,6 @@ export default function LandingExperience({ reducedMotion: propReducedMotion = f
         engineRef.current.state.progress = p;
       }
 
-      const currentScene = sceneAt(p);
-      if (currentScene.id !== lastSceneIdRef.current) {
-        lastSceneIdRef.current = currentScene.id;
-        const idx = SCENES.findIndex((s) => s.id === currentScene.id);
-        audioRef.current?.playSceneTransition(Math.max(0, idx));
-      }
-
       if (p >= 0.72 && !prefetchedRef.current) {
         prefetchedRef.current = true;
         if (isAuthenticated) {
@@ -349,8 +334,6 @@ export default function LandingExperience({ reducedMotion: propReducedMotion = f
     ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
     engineRef.current?.dispose();
     engineRef.current = null;
-    audioRef.current?.dispose();
-    audioRef.current = null;
     navigate(isAuthenticated ? '/dashboard' : '/login');
   }, [stopLenis, navigate, isAuthenticated]);
 
@@ -359,8 +342,6 @@ export default function LandingExperience({ reducedMotion: propReducedMotion = f
     ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
     engineRef.current?.dispose();
     engineRef.current = null;
-    audioRef.current?.dispose();
-    audioRef.current = null;
     navigate(isAuthenticated ? '/dashboard' : '/login');
   }, [stopLenis, navigate, isAuthenticated]);
 
@@ -376,30 +357,7 @@ export default function LandingExperience({ reducedMotion: propReducedMotion = f
     return () => window.removeEventListener('pointermove', onPointerMove);
   }, [threeEnabled, deviceTier]);
 
-  // 7. Ambient sound toggle (muted by default; only plays after explicit user interaction)
-  const handleToggleSound = useCallback(() => {
-    if (!audioRef.current) {
-      audioRef.current = createAmbientAudio();
-    }
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      localStorage.setItem(SOUND_PREF_KEY, next ? '1' : '0');
-      if (next) {
-        audioRef.current.start();
-      } else {
-        audioRef.current.stop();
-      }
-      return next;
-    });
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      audioRef.current?.dispose();
-    };
-  }, []);
-
-  // 8. Jump to a scene via Lenis scrollTo()
+  // 7. Jump to a scene via Lenis scrollTo()
   const jumpToScene = useCallback(
     (sceneId) => {
       const target = SCENES.find((s) => s.id === sceneId);
@@ -420,8 +378,6 @@ export default function LandingExperience({ reducedMotion: propReducedMotion = f
       <TopNav
         progress={phase === 'ready' ? progress : 0}
         isAuthenticated={isAuthenticated}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
         onSkipToPlatform={handleSkipToPlatform}
       />
 

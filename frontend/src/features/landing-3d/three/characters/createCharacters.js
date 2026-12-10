@@ -98,7 +98,7 @@ function mapParts(root, prefix) {
  * Manages both the Scene 02 Intro Host (waving, welcoming gesture, turning, walking,
  * and grabbing the curtain edge) and the 5 seated boardroom characters (Scene 07–09).
  */
-export function createCharacters({ glbIntroHost, glbTeam, materials, topFloorY = TOP_FLOOR_Y, onFootstep }) {
+export function createCharacters({ glbIntroHost, glbTeam, materials, topFloorY = TOP_FLOOR_Y }) {
   const root = new THREE.Group();
   root.name = 'characters_root';
 
@@ -208,7 +208,6 @@ export function createCharacters({ glbIntroHost, glbTeam, materials, topFloorY =
 
   const tmpVec = new THREE.Vector3();
   const handLocalVec = new THREE.Vector3();
-  let lastFootSign = 1;
 
   // ── 2. Scene 07-09 Team of 5 Seated Characters ──────────────────────────
   const teamGroup = new THREE.Group();
@@ -408,13 +407,6 @@ export function createCharacters({ glbIntroHost, glbTeam, materials, topFloorY =
       const swing = Math.sin(walkCycle) * strideAmp;
       const kneeBendL = Math.max(0, Math.sin(walkCycle + 0.6) * (isRunningFast ? 0.85 : 0.5));
       const kneeBendR = Math.max(0, Math.sin(walkCycle + Math.PI + 0.6) * (isRunningFast ? 0.85 : 0.5));
-
-      // Trigger subtle footstep sound synchronized with stride zero-crossings
-      const footSign = Math.sin(walkCycle) >= 0 ? 1 : -1;
-      if (footSign !== lastFootSign) {
-        lastFootSign = footSign;
-        onFootstep?.(isRunningFast ? 1.0 : 0.55);
-      }
 
       hostObj.position.y = Math.abs(Math.sin(walkCycle)) * (isRunningFast ? 0.11 : 0.055);
       if (hostParts.torso) {
